@@ -53,6 +53,9 @@ function supabaseDb() {
     async removePhotos(paths) {
       if (paths.length) await sb.storage.from('receipts').remove(paths);
     },
+    async vapidKey() {
+      return ok(await sb.rpc('vapid_public_key'));
+    },
     async savePush(sub) {
       const json = sub.toJSON();
       ok(await sb.from('push_subs').upsert({ endpoint: json.endpoint, subscription: json }, { onConflict: 'endpoint' }));
@@ -127,6 +130,9 @@ function demoDb() {
     async removePhotos(paths) {
       for (const p of paths) delete store.photos[p];
       save();
+    },
+    async vapidKey() {
+      return null;
     },
     async savePush() {},
     async removePush() {},

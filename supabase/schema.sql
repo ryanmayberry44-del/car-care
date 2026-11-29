@@ -70,6 +70,14 @@ create table if not exists notify_log (
 -- Private settings for the reminder job. No policies, so only the service key can read it.
 create table if not exists app_secrets (key text primary key, value text not null);
 
+-- The push public key (created by the reminder job) is readable by signed-in users.
+create or replace function vapid_public_key() returns text
+language sql stable security definer set search_path = public as $$
+  select value from app_secrets where key = 'vapid_public_key'
+$$;
+revoke execute on function vapid_public_key() from public, anon;
+grant execute on function vapid_public_key() to authenticated;
+
 create index if not exists items_vehicle on items(vehicle_id);
 create index if not exists odometer_vehicle on odometer(vehicle_id, date);
 create index if not exists services_vehicle on services(vehicle_id, date);

@@ -13,7 +13,7 @@ const db = createClient(url, key, { auth: { persistSession: false } });
 const NUDGE_DAYS = 21; // ask for a mileage update after this long
 const RESEND_DAYS = 7; // repeat overdue / nudge reminders weekly
 const now = today();
-const APP_URL = config.APP_URL || '/';
+const APP_URL = config.APP_URL || 'https://example.com/';
 
 async function all(table) {
   const out = [];
@@ -28,9 +28,18 @@ async function all(table) {
 const { data: secrets, error: se } = await db.from('app_secrets').select('*');
 if (se) throw se;
 const s = Object.fromEntries(secrets.map((r) => [r.key, r.value]));
-const vapidPrivate = process.env.VAPID_PRIVATE_KEY || s.vapid_private_key;
-if (!vapidPrivate) throw new Error('No VAPID private key (app_secrets.vapid_private_key)');
-webpush.setVapidDetails(s.vapid_subject || 'mailto:car-care@example.com', config.VAPID_PUBLIC_KEY, vapidPrivate);
+if (!s.vapid_private_key || !s.vapid_public_key) {
+  // First run: create the push keys and keep them in the database.
+  const keys = webpush.generateVAPIDKeys();
+  const { error } = await db.from('app_secrets').upsert([
+    { key: 'vapid_public_key', value: keys.publicKey },
+    { key: 'vapid_private_key', value: keys.privateKey },
+  ]);
+  if (error) throw error;
+  Object.assign(s, { vapid_public_key: keys.publicKey, vapid_private_key: keys.privateKey });
+  console.log('Created push keys.');
+}
+webpush.setVapidDetails(s.vapid_subject || APP_URL, s.vapid_public_key, s.vapid_private_key);
 
 const [subs, vehicles, items, odometer, services, log] = await Promise.all(
   ['push_subs', 'vehicles', 'items', 'odometer', 'services', 'notify_log'].map(all),

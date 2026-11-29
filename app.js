@@ -1,5 +1,4 @@
 import { db } from './db.js';
-import config from './config.js';
 import { vehicleStatus, latestReading, today, daysBetween } from './logic.js';
 import { defaultItems, decodeVin } from './templates.js';
 
@@ -724,7 +723,9 @@ async function refreshPushState() {
       guard(async () => {
         const perm = await Notification.requestPermission();
         if (perm !== 'granted') return refreshPushState();
-        const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(config.VAPID_PUBLIC_KEY) });
+        const key = await db.vapidKey();
+        if (!key) throw new Error('Reminders are still being set up. Try again later.');
+        const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
         await db.savePush(s);
         toast('Reminders on');
         refreshPushState();
