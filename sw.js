@@ -1,5 +1,5 @@
 // Offline shell + push notifications.
-const CACHE = 'car-care-v1';
+const CACHE = 'car-care-v2';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'db.js', 'logic.js', 'templates.js', 'config.js', 'vendor/supabase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/badge.png'];
 
 self.addEventListener('install', (e) => {
@@ -15,8 +15,10 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // Revalidate with the server so new versions show up right away.
+  const req = e.request.mode === 'navigate' ? new Request(e.request.url, { cache: 'no-cache' }) : new Request(e.request, { cache: 'no-cache' });
   e.respondWith(
-    fetch(e.request)
+    fetch(req)
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
