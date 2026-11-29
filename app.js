@@ -131,7 +131,7 @@ function dueView() {
   const rows = st.items.map((r) => dueRow(r)).join('');
   return `${pills()}${odo}
     <h2>Service</h2>
-    <div class="card list">${rows || `<div class="row plain muted">No service items. Add them in Garage.</div>`}</div>
+    <div class="card list">${rows}<button class="row plain link" data-act="add-item">${ICON.plus}<span class="grow">Add service item</span></button></div>
     <button class="fab" data-act="log">${ICON.plus}Log service</button>`;
 }
 
@@ -212,6 +212,7 @@ function bindView(app) {
     else if (b.dataset.act === 'odo') odoSheet();
     else if (b.dataset.act === 'log') serviceSheet({});
     else if (b.dataset.act === 'add-vehicle') addVehicleSheet();
+    else if (b.dataset.act === 'add-item') itemEditSheet(vehicle().id);
     else if (b.dataset.act === 'signout') guard(() => db.signOut());
   };
 }
