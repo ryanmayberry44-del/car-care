@@ -13,6 +13,8 @@ export function defaultItems({ engine = '', drive = '', turbo = false, miles = 0
     driven && { name: 'Differential & transfer case fluid', interval_miles: 50000 },
     { name: 'Spark plugs', interval_miles: ecoboost ? 60000 : 100000 },
     { name: 'Coolant', interval_miles: 50000, first_miles: isNew ? 100000 : null },
+    { name: 'Inspect brakes', interval_miles: 10000, interval_months: 12 },
+    { name: 'Replace tires', interval_miles: 50000, interval_months: 72 },
   ].filter(Boolean);
   return list.map((x, i) => ({ interval_miles: null, interval_months: null, first_miles: null, first_months: null, ...x, sort: i }));
 }
