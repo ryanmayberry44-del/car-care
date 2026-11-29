@@ -1,5 +1,5 @@
 // Offline shell + push notifications.
-const CACHE = 'car-care-v2';
+const CACHE = 'car-care-v3';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'db.js', 'logic.js', 'templates.js', 'config.js', 'vendor/supabase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/badge.png'];
 
 self.addEventListener('install', (e) => {
