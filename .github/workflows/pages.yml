@@ -23,6 +23,6 @@ jobs:
           mkdir _site
           cp -r index.html styles.css app.js db.js logic.js templates.js config.js sw.js manifest.webmanifest icons vendor _site/
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
       - id: deploy
         uses: actions/deploy-pages@v4
