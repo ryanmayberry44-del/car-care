@@ -50,6 +50,15 @@ const due = (uid, k, repeatDays) => {
   return !at || (repeatDays && daysBetween(at, now) >= repeatDays);
 };
 
+if (process.env.TEST_PUSH === 'true') {
+  for (const sub of subs) {
+    await webpush
+      .sendNotification(sub.subscription, JSON.stringify({ title: 'Car Care', body: 'Test reminder: notifications are working.', url: APP_URL }))
+      .then(() => console.log('Test sent'))
+      .catch((e) => console.error('Test failed', e.statusCode, e.body));
+  }
+}
+
 const users = [...new Set(subs.map((x) => x.user_id))];
 let total = 0;
 for (const uid of users) {

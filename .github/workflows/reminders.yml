@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '0 15 * * *' # daily, 15:00 UTC (morning in the US)
   workflow_dispatch:
+    inputs:
+      test:
+        description: Send a test notification to every device
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: write
@@ -18,6 +23,7 @@ jobs:
       - run: node scripts/notify.mjs
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TEST_PUSH: ${{ inputs.test }}
       # GitHub pauses scheduled workflows after 60 days without repo activity.
       # Re-enabling this workflow each run keeps reminders going.
       - name: Keep schedule alive
