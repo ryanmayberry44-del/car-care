@@ -3,5 +3,6 @@
 export default {
   SUPABASE_URL: 'https://rdnargtzkffysmfuvgol.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_3vek7TCnZ-Ylhxeyp8xWOg_1iZvDm5h',
+  GOOGLE_CLIENT_ID: '',
   APP_URL: 'https://ryanmayberry44-del.github.io/car-care/',
 };

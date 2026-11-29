@@ -1,4 +1,5 @@
 import { db } from './db.js';
+import config from './config.js';
 import { vehicleStatus, latestReading, today, daysBetween } from './logic.js';
 import { defaultItems, decodeVin } from './templates.js';
 
@@ -115,7 +116,7 @@ function pills() {
 
 function dueView() {
   const v = vehicle();
-  if (!v) return `<div class="empty"><p>No vehicles yet.</p><button class="btn" data-act="add-vehicle">${ICON.plus}Add vehicle</button></div>`;
+  if (!v) return `<div class="empty"><p>Add your first vehicle to start tracking service.</p><button class="btn" data-act="add-vehicle">${ICON.plus}Add vehicle</button></div>`;
   const st = vehicleStatus(v, S.data);
   const c = st.current;
   const age = c ? daysBetween(c.date, today()) : null;
@@ -196,7 +197,7 @@ function garageView() {
     <h2>Reminders</h2>
     <div class="card"><div class="setting"><div><div class="t" id="push-label">Push notifications</div><div class="small muted" id="push-sub">Checking…</div></div><button class="btn ghost" id="push-btn" hidden></button></div></div>
     <h2>Account</h2>
-    <div class="card"><div class="setting"><div class="small muted">${esc(db.demo ? 'Demo mode (data stays on this device)' : S.user.email)}</div><button class="btn ghost" data-act="signout">Sign out</button></div></div>`;
+    <div class="card"><div class="setting"><div class="small muted">${esc(db.demo ? 'Demo mode (data stays on this device)' : displayName(S.user.email))}</div><button class="btn ghost" data-act="signout">Sign out</button></div></div>`;
 }
 
 function bindView(app) {
@@ -219,18 +220,68 @@ function bindView(app) {
 
 /* ---------- Sign in ---------- */
 
+// Usernames are stored as placeholder emails on a reserved domain (no mail is ever sent).
+const USER_DOMAIN = 'car-care.invalid';
+const toLogin = (name) => {
+  const v = name.trim().toLowerCase();
+  if (v.includes('@')) return v; // existing email accounts keep working
+  if (!/^[a-z0-9._-]{3,30}$/.test(v)) throw new Error('Username: 3–30 letters, numbers, . _ or -');
+  return `${v}@${USER_DOMAIN}`;
+};
+export const displayName = (email = '') => (email.endsWith('@' + USER_DOMAIN) ? email.split('@')[0] : email);
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+function loadGoogle() {
+  return (loadGoogle.p ||= new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://accounts.google.com/gsi/client';
+    sc.async = true;
+    sc.onload = res;
+    sc.onerror = () => rej(new Error('Google sign-in unavailable'));
+    document.head.appendChild(sc);
+  }));
+}
+async function mountGoogle(el, onError) {
+  if (!config.GOOGLE_CLIENT_ID || db.demo) return el.remove();
+  try {
+    await loadGoogle();
+    const raw = crypto.randomUUID() + crypto.randomUUID();
+    google.accounts.id.initialize({
+      client_id: config.GOOGLE_CLIENT_ID,
+      nonce: await sha256Hex(raw),
+      use_fedcm_for_button: true,
+      callback: (resp) => db.signInWithGoogle(resp.credential, raw).catch((e) => onError(e.message)),
+    });
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    google.accounts.id.renderButton(el, { theme: dark ? 'filled_black' : 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(400, el.clientWidth || 320) });
+  } catch (e) {
+    el.remove();
+  }
+}
+
 function renderAuth(app) {
   let mode = 'in';
   const draw = () => {
-    app.innerHTML = `<form class="auth" autocomplete="on">
+    app.innerHTML = `<div class="auth">
       <img class="logo" src="icons/icon-192.png" alt="">
       <h1>Car Care</h1>
-      <label class="f"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
-      <label class="f"><span>Password</span><input name="password" type="password" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" minlength="6" required></label>
-      <div class="err" id="err"></div>
-      <button class="btn wide" style="margin-top:8px">${mode === 'in' ? 'Sign in' : 'Create account'}</button>
+      <div id="gbtn" class="gbtn"></div>
+      <div class="or" id="or"><span>or</span></div>
+      <form autocomplete="on">
+        <label class="f"><span>Username or email</span><input name="user" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+        <label class="f"><span>Password</span><input name="password" type="password" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" minlength="6" required></label>
+        <div class="err" id="err"></div>
+        <button class="btn wide" style="margin-top:8px">${mode === 'in' ? 'Sign in' : 'Create account'}</button>
+      </form>
       <p class="small muted" style="text-align:center;margin-top:18px">${mode === 'in' ? 'New here?' : 'Have an account?'} <button type="button" class="link" id="swap">${mode === 'in' ? 'Create account' : 'Sign in'}</button></p>
-    </form>`;
+    </div>`;
+    const err = (m) => ($('#err', app).textContent = m);
+    mountGoogle($('#gbtn', app), err).then(() => {
+      if (!$('#gbtn', app)) $('#or', app)?.remove();
+    });
     $('#swap', app).onclick = () => {
       mode = mode === 'in' ? 'up' : 'in';
       draw();
@@ -240,15 +291,16 @@ function renderAuth(app) {
       const f = new FormData(e.target);
       const btn = $('button.btn', app);
       btn.disabled = true;
-      $('#err', app).textContent = '';
+      err('');
       try {
-        if (mode === 'in') await db.signIn(f.get('email').trim(), f.get('password'));
+        const login = toLogin(f.get('user'));
+        if (mode === 'in') await db.signIn(login, f.get('password'));
         else {
-          const r = await db.signUp(f.get('email').trim(), f.get('password'));
-          if (r.needsConfirm) $('#err', app).textContent = 'Check your email to confirm, then sign in.';
+          const r = await db.signUp(login, f.get('password'));
+          if (r.needsConfirm) err('Account created. Check your email to confirm, then sign in.');
         }
-      } catch (err) {
-        $('#err', app).textContent = err.message;
+      } catch (ex) {
+        err(/invalid login/i.test(ex.message) ? 'Wrong username or password' : /already registered/i.test(ex.message) ? 'That username is taken' : ex.message);
       } finally {
         btn.disabled = false;
       }

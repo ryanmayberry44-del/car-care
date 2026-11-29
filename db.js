@@ -24,6 +24,9 @@ function supabaseDb() {
     async signIn(email, password) {
       ok(await sb.auth.signInWithPassword({ email, password }));
     },
+    async signInWithGoogle(token, nonce) {
+      ok(await sb.auth.signInWithIdToken({ provider: 'google', token, nonce }));
+    },
     async signUp(email, password) {
       const data = ok(await sb.auth.signUp({ email, password, options: { emailRedirectTo: config.APP_URL || location.href } }));
       return { needsConfirm: !data.session };
