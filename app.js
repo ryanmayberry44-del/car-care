@@ -627,7 +627,9 @@ function addVehicleSheet() {
           const [veh] = await db.insert('vehicles', { ...readVehicle(f), purchase_date: f.get('purchase_date') || null });
           await db.insert('odometer', { vehicle_id: veh.id, miles, date });
           const tpl = defaultItems({ engine: veh.engine || '', drive: decoded.drive || '', turbo: decoded.turbo, miles });
-          await db.insert('items', tpl.map((t) => ({ ...t, vehicle_id: veh.id, base_miles: miles, base_date: date })));
+          // A new vehicle counts from 0 so first services land on round numbers.
+          const base = miles < 1000 ? 0 : miles;
+          await db.insert('items', tpl.map((t) => ({ ...t, vehicle_id: veh.id, base_miles: base, base_date: date })));
           setVid(veh.id);
           closeSheet();
           S.tab = 'due';
