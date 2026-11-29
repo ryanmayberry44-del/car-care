@@ -4,8 +4,8 @@ export function defaultItems({ engine = '', drive = '', turbo = false, miles = 0
   const ecoboost = turbo || /eco\s*boost|turbo/i.test(engine);
   const driven = /4WD|AWD|4x4|4-Wheel|All-Wheel|RWD|Rear/i.test(drive);
   const list = [
-    { name: 'Oil & filter', interval_miles: 5000, interval_months: 6, first_miles: isNew ? 3000 : null },
-    { name: 'Tire rotation', interval_miles: 5000, interval_months: 6, first_miles: isNew ? 3000 : null },
+    { name: 'Oil & filter', interval_miles: 5000, interval_months: 6 },
+    { name: 'Tire rotation', interval_miles: 5000, interval_months: 6 },
     { name: 'Engine air filter', interval_miles: 15000 },
     { name: 'Cabin air filter', interval_miles: 15000 },
     { name: 'Brake fluid', interval_months: 24 },
