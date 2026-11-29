@@ -8,11 +8,10 @@ A small installable web app (PWA) that tracks vehicle maintenance and sends Andr
 
 ## Setup
 
-1. Create a free Supabase project. In **SQL Editor**, run `supabase/schema.sql` and add a VAPID private key row:
-   `insert into app_secrets values ('vapid_private_key', '<key>');`
-2. Put the project URL and anon/publishable key in `config.js` (both are safe to publish). Generate VAPID keys with `npx web-push generate-vapid-keys` and put the public key in `config.js`.
-3. In the GitHub repo: **Settings → Pages → Source: GitHub Actions**, and add the secret `SUPABASE_SERVICE_KEY` (Supabase service role / secret key) under **Settings → Secrets and variables → Actions**.
-4. Open the Pages URL in Chrome on Android → menu → **Install app**. Sign up, then **Garage → Push notifications → Turn on**.
+1. Create a free Supabase project and run `supabase/schema.sql` in **SQL Editor**.
+2. Put the project URL and publishable key in `config.js` (both are safe to publish), and set **Auth → URL Configuration → Site URL** to the app's URL.
+3. In the GitHub repo: **Settings → Pages → Deploy from branch `main` / root**, and add the Actions secret `SUPABASE_SERVICE_KEY` (Supabase secret key). The first run of **Daily reminders** creates the push (VAPID) keys and stores them in the database.
+4. Open the app in Chrome on Android → menu → **Install app**. Create an account, then **Garage → Push notifications → Turn on**.
 
 Preview without a backend: open the app with `?demo` (data stays in the browser).
 
