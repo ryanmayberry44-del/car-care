@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+  <title>Car Care</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/supabase.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="app"></main>
+  <nav id="tabs" hidden>
+    <button data-tab="due" aria-label="Due">
+      <svg viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><span>Due</span>
+    </button>
+    <button data-tab="history" aria-label="History">
+      <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>History</span>
+    </button>
+    <button data-tab="garage" aria-label="Garage">
+      <svg viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17M7.5 11 9 7h6l1.5 4"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/><path d="M5 17v2M19 17v2"/></svg><span>Garage</span>
+    </button>
+  </nav>
+  <dialog id="sheet"><div class="sheet-inner"></div></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>
